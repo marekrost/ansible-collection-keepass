@@ -16,14 +16,14 @@ description:
   - URL-based lookups do not require "Allow access to entries"; KeePassXC's
     own browser-integration matching applies.
   - Fields C(url) and C(notes) are not available via this lookup — KeePassXC's
-    C(get-logins) action does not return them. Use M(marekrost.keepass.path)
+    C(get-logins) action does not return them. Use M(kxc.keepass.path)
     if you need those fields.
 options:
   _terms:
     description: Fully-qualified URLs (with scheme).
     required: true
   field:
-    description: Which field to read. Same accepted values as M(marekrost.keepass.path).
+    description: Which field to read. Same accepted values as M(kxc.keepass.path).
     type: str
     default: password
   association:
@@ -38,7 +38,7 @@ options:
 EXAMPLES = """
 - name: read github token
   ansible.builtin.set_fact:
-    gh_token: "{{ lookup('marekrost.keepass.url', 'https://github.com', field='attr:token') }}"
+    gh_token: "{{ lookup('kxc.keepass.url', 'https://github.com', field='attr:token') }}"
 """
 
 RETURN = """
@@ -51,7 +51,7 @@ _raw:
 from ansible.errors import AnsibleError
 from ansible.plugins.lookup import LookupBase
 
-from ansible_collections.marekrost.keepass.plugins.module_utils.keepass_cli import (
+from ansible_collections.kxc.keepass.plugins.module_utils.keepass_cli import (
     KeepassCliError,
     build_get_args,
     parse_stdout,
@@ -73,7 +73,7 @@ class LookupModule(LookupBase):
             raise AnsibleError(
                 "field `{0}` is not available via URL-based lookup; "
                 "KeePassXC's get-logins action does not return it. Use "
-                "marekrost.keepass.path instead.".format(field)
+                "kxc.keepass.path instead.".format(field)
             )
 
         results = []

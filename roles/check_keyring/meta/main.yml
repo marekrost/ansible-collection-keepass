@@ -1,7 +1,7 @@
 ---
 galaxy_info:
   role_name: check_keyring
-  author: marekrost
+  author: kxc
   description: Preflight that the right KeePassXC .kdbx is unlocked.
   license: MIT
   min_ansible_version: "2.15"

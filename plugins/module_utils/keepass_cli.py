@@ -40,11 +40,27 @@ class KeepassCliError(Exception):
         self.stderr = stderr
 
 
-def _uvx_argv(version, subcommand, extra_args):
+# Local-development override. When set, the value is passed to `uvx --from`
+# verbatim instead of the pinned PyPI spec — typically a path to a checkout
+# of the upstream client repo, e.g. /home/me/src/keepassxc-proxy-client. Also
+# accepted: any `uv`-recognised source spec (git+https://..., file://..., or a
+# version pin like `keepassxc-proxy-client==0.5.0a1`).
+LOCAL_SOURCE_ENV = "KEEPASSXC_PROXY_CLIENT_LOCAL_PATH"
+
+
+def _from_spec(version):
+    """Return the value for `uvx --from`. Honours LOCAL_SOURCE_ENV."""
+    override = os.environ.get(LOCAL_SOURCE_ENV)
+    if override:
+        return override
+    return "keepassxc-proxy-client=={0}".format(version)
+
+
+def _uvx_argv(version, subcommand, extra_args, uvx_binary="uvx"):
     return [
-        "uvx",
+        uvx_binary,
         "--from",
-        "keepassxc-proxy-client=={0}".format(version),
+        _from_spec(version),
         "keepassxc_proxy_client",
         subcommand,
     ] + list(extra_args)
@@ -58,9 +74,7 @@ def run_cli(subcommand, args, version=KEEPASSXC_PROXY_CLIENT_VERSION,
     translating the exit code into a user-facing message — only the caller
     knows whether the operation was path-based, URL-based, or a sentinel check.
     """
-    argv = _uvx_argv(version, subcommand, args)
-    if uvx_binary:
-        argv[0] = uvx_binary
+    argv = _uvx_argv(version, subcommand, args, uvx_binary=uvx_binary or "uvx")
 
     proc_env = os.environ.copy()
     if env:

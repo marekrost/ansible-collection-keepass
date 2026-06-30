@@ -2,11 +2,21 @@
 # One-time onboarding: prompts the operator to accept the association in the
 # KeePassXC "Save key to database?" dialog. Idempotent only in the sense that
 # re-running with the same id is a no-op once stored.
+
+- name: Resolve the `uvx --from` source spec
+  ansible.builtin.set_fact:
+    _keepass_from_spec: >-
+      {{ lookup('ansible.builtin.env', 'KEEPASSXC_PROXY_CLIENT_LOCAL_PATH')
+         | default('keepassxc-proxy-client==' ~ keepass_proxy_client_version, true) }}
+
 - name: Check whether an association is already stored
   ansible.builtin.command:
-    cmd: >-
-      uvx --from keepassxc-proxy-client=={{ keepass_proxy_client_version }}
-      keepassxc_proxy_client list
+    argv:
+      - uvx
+      - --from
+      - "{{ _keepass_from_spec }}"
+      - keepassxc_proxy_client
+      - list
   register: _keepass_assoc_list
   changed_when: false
   failed_when: false
@@ -16,9 +26,13 @@
 
 - name: Create a new association with KeePassXC (interactive)
   ansible.builtin.command:
-    cmd: >-
-      uvx --from keepassxc-proxy-client=={{ keepass_proxy_client_version }}
-      keepassxc_proxy_client create --save
+    argv:
+      - uvx
+      - --from
+      - "{{ _keepass_from_spec }}"
+      - keepassxc_proxy_client
+      - create
+      - --save
   when: keepass_association_id not in (_keepass_assoc_list.stdout | default(''))
   delegate_to: localhost
   run_once: true

@@ -40,10 +40,10 @@ options:
 
 EXAMPLES = """
 - name: preflight — devops keyring
-  marekrost.keepass.check_keyring:
+  kxc.keepass.check_keyring:
 
 - name: preflight — client-specific vault
-  marekrost.keepass.check_keyring:
+  kxc.keepass.check_keyring:
     keyring_name: acme
     expected_value: "{{ keepass_sentinels['acme'] }}"
 """
@@ -57,7 +57,7 @@ sentinel_path:
 
 from ansible.module_utils.basic import AnsibleModule
 
-from ansible_collections.marekrost.keepass.plugins.module_utils.keepass_cli import (
+from ansible_collections.kxc.keepass.plugins.module_utils.keepass_cli import (
     DEFAULT_SENTINEL_PATH,
     DEFAULT_SENTINEL_VALUE,
     EXIT_NOT_FOUND,

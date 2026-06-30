@@ -38,13 +38,28 @@ def test_build_get_args_with_all_flags():
     ]
 
 
-def test_uvx_argv_pins_version():
+def test_uvx_argv_pins_version(monkeypatch):
+    monkeypatch.delenv(kc.LOCAL_SOURCE_ENV, raising=False)
     argv = kc._uvx_argv("9.9.9", "get-by-path", ["Foo/bar"])
     assert argv[:5] == [
         "uvx", "--from", "keepassxc-proxy-client==9.9.9",
         "keepassxc_proxy_client", "get-by-path",
     ]
     assert argv[5:] == ["Foo/bar"]
+
+
+def test_local_source_env_overrides_from_spec(monkeypatch):
+    monkeypatch.setenv(kc.LOCAL_SOURCE_ENV, "/home/me/src/keepassxc-proxy-client")
+    argv = kc._uvx_argv("9.9.9", "get-by-path", ["Foo/bar"])
+    assert argv[2] == "/home/me/src/keepassxc-proxy-client"
+    # pinned version is ignored when the override is set
+    assert "9.9.9" not in " ".join(argv)
+
+
+def test_local_source_env_accepts_arbitrary_uv_spec(monkeypatch):
+    monkeypatch.setenv(kc.LOCAL_SOURCE_ENV, "git+https://github.com/u/r@branch")
+    argv = kc._uvx_argv("9.9.9", "get-by-path", ["x"])
+    assert argv[2] == "git+https://github.com/u/r@branch"
 
 
 # ---- exit-code mapping ------------------------------------------------------

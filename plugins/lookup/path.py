@@ -44,11 +44,11 @@ options:
 EXAMPLES = """
 - name: read mariadb root password
   ansible.builtin.set_fact:
-    mariadb_root: "{{ lookup('marekrost.keepass.path', 'Root/Auto/cz-cra-01/mariadb-root') }}"
+    mariadb_root: "{{ lookup('kxc.keepass.path', 'Root/Auto/cz-cra-01/mariadb-root') }}"
 
 - name: read a custom attribute
   ansible.builtin.set_fact:
-    token: "{{ lookup('marekrost.keepass.path', 'Root/Auto/api', field='attr:token') }}"
+    token: "{{ lookup('kxc.keepass.path', 'Root/Auto/api', field='attr:token') }}"
 """
 
 RETURN = """
@@ -61,7 +61,7 @@ _raw:
 from ansible.errors import AnsibleError
 from ansible.plugins.lookup import LookupBase
 
-from ansible_collections.marekrost.keepass.plugins.module_utils.keepass_cli import (
+from ansible_collections.kxc.keepass.plugins.module_utils.keepass_cli import (
     KeepassCliError,
     build_get_args,
     parse_stdout,

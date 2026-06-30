@@ -1,4 +1,4 @@
-# Ansible collection `marekrost.keepass`
+# Ansible collection `kxc.keepass`
 
 Ansible-native passthrough of secrets from a running KeePassXC instance.
 
@@ -12,10 +12,10 @@ runtime.
 
 | Plugin / role                          | Purpose                                              |
 |----------------------------------------|------------------------------------------------------|
-| `marekrost.keepass.path` (lookup)      | Read a secret by `group/.../title` (primary)         |
-| `marekrost.keepass.url`  (lookup)      | Read a secret by URL (alternative)                   |
-| `marekrost.keepass.check_keyring`      | Preflight: verify the right `.kdbx` is unlocked      |
-| `marekrost.keepass.create_association` | One-time onboarding wrapper                          |
+| `kxc.keepass.path` (lookup)      | Read a secret by `group/.../title` (primary)         |
+| `kxc.keepass.url`  (lookup)      | Read a secret by URL (alternative)                   |
+| `kxc.keepass.check_keyring`      | Preflight: verify the right `.kdbx` is unlocked      |
+| `kxc.keepass.create_association` | One-time onboarding wrapper                          |
 
 ## Requirements (operator workstation)
 
@@ -40,7 +40,7 @@ Or use the role:
 ```yaml
 - hosts: localhost
   roles:
-    - marekrost.keepass.create_association
+    - kxc.keepass.create_association
 ```
 
 ## Usage
@@ -50,16 +50,16 @@ Or use the role:
   pre_tasks:
     - name: preflight — devops keyring
       ansible.builtin.import_role:
-        name: marekrost.keepass.check_keyring
+        name: kxc.keepass.check_keyring
 
   tasks:
     - name: read mariadb root password
       ansible.builtin.set_fact:
-        mariadb_root: "{{ lookup('marekrost.keepass.path', 'Root/Auto/cz-cra-01/mariadb-root') }}"
+        mariadb_root: "{{ lookup('kxc.keepass.path', 'Root/Auto/cz-cra-01/mariadb-root') }}"
 
     - name: read a github token by URL
       ansible.builtin.set_fact:
-        gh_token: "{{ lookup('marekrost.keepass.url', 'https://github.com', field='attr:token') }}"
+        gh_token: "{{ lookup('kxc.keepass.url', 'https://github.com', field='attr:token') }}"
 ```
 
 ## Conventions
@@ -85,7 +85,7 @@ keepass_sentinels:
 
 # playbook
 - ansible.builtin.import_role:
-    name: marekrost.keepass.check_keyring
+    name: kxc.keepass.check_keyring
   vars:
     keepass_check_keyring_name: acme
     keepass_check_expected_value: "{{ keepass_sentinels.acme }}"
@@ -127,6 +127,26 @@ different secrets backend there.
 The upstream CLI version is pinned in
 `plugins/module_utils/keepass_cli.py` (`KEEPASSXC_PROXY_CLIENT_VERSION`).
 Bumping it is a one-line change.
+
+### Local development against an unreleased CLI
+
+While the expanded `keepassxc-proxy-client` is not yet on PyPI, point the
+collection at a local checkout (or any other `uv`-recognised source spec) via
+an environment variable:
+
+```bash
+# local checkout
+export KEEPASSXC_PROXY_CLIENT_LOCAL_PATH=/home/me/src/keepassxc-proxy-client
+
+# or a git ref
+export KEEPASSXC_PROXY_CLIENT_LOCAL_PATH='git+https://github.com/marekrost/keepassxc-proxy-client@my-branch'
+
+ansible-playbook examples/playbook.yml
+```
+
+When set, the value is passed verbatim to `uvx --from`, replacing the pinned
+PyPI spec. The pinned version is ignored. Unset the variable to return to the
+pinned release.
 
 ## Running the tests
 
