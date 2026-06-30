@@ -1,0 +1,10 @@
+---
+- name: Verify the devops KeePassXC keyring is the one unlocked
+  marekrost.keepass.check_keyring:
+    keyring_name: "{{ keepass_check_keyring_name | default(omit) }}"
+    expected_value: "{{ keepass_check_expected_value | default(omit) }}"
+    sentinel_path: "{{ keepass_check_sentinel_path | default(omit) }}"
+    association: "{{ keepass_check_association | default(omit) }}"
+  delegate_to: localhost
+  run_once: true
+  become: false

@@ -1,0 +1,27 @@
+---
+# Demonstrates the typical shape of a playbook using marekrost.keepass:
+#   1. Preflight that the right .kdbx is unlocked.
+#   2. Read secrets via the path lookup.
+#   3. Use the values in tasks.
+- name: deploy with secrets from KeePassXC
+  hosts: db_servers
+  gather_facts: false
+
+  pre_tasks:
+    - name: preflight — devops keyring
+      ansible.builtin.import_role:
+        name: marekrost.keepass.check_keyring
+
+  tasks:
+    - name: read mariadb root password
+      ansible.builtin.set_fact:
+        mariadb_root: "{{ lookup('marekrost.keepass.path', 'Root/Auto/' ~ inventory_hostname ~ '/mariadb-root') }}"
+      no_log: true
+
+    - name: configure mariadb root password
+      community.mysql.mysql_user:
+        name: root
+        password: "{{ mariadb_root }}"
+        host_all: true
+        state: present
+      no_log: true

@@ -1,0 +1,7 @@
+---
+# Override these per-play. Defaults intentionally empty so the module's own
+# defaults (devops-keyring-ok at Root/_ansible-sentinel) apply.
+# keepass_check_keyring_name: acme
+# keepass_check_expected_value: "{{ keepass_sentinels['acme'] }}"
+# keepass_check_sentinel_path: Root/_custom-sentinel
+# keepass_check_association: ansible-devops

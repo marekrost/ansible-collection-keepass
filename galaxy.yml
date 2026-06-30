@@ -1,0 +1,25 @@
+---
+namespace: marekrost
+name: keepass
+version: 0.1.0
+readme: README.md
+authors:
+  - Marek Rost <marek.rost@gmail.com>
+description: >-
+  Ansible-native passthrough of secrets from a running KeePassXC instance via
+  keepassxc-proxy-client. No master password ever crosses the playbook.
+license:
+  - MIT
+tags:
+  - secrets
+  - keepass
+  - keepassxc
+  - vault
+  - security
+dependencies: {}
+repository: https://github.com/marekrost/ansible-collection-keepass
+issues: https://github.com/marekrost/ansible-collection-keepass/issues
+build_ignore:
+  - .git
+  - .github
+  - tests/output
